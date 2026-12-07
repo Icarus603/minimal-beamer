@@ -49,7 +49,7 @@
 git clone https://github.com/Icarus603/minimal-beamer.git ~/.claude/skills/minimal-beamer
 ```
 
-`SKILL.md` 用 `${CLAUDE_PLUGIN_ROOT}/scripts/...` 稱呼腳本。在 Claude Code 之外這個變數不存在，請告訴 agent 它就是 clone 下來的資料夾。
+`SKILL.md` 用 `${CLAUDE_SKILL_DIR}/scripts/...` 稱呼腳本，Claude Code 會自動替換成技能所在資料夾。在其他 agent 中，請告訴它這個路徑就是 clone 下來的資料夾。
 
 ## 使用
 

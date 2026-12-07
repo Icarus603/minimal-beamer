@@ -49,7 +49,7 @@ Use the HTTPS URL; the short `owner/repo` form may try SSH and fail without a `k
 git clone https://github.com/Icarus603/minimal-beamer.git ~/.claude/skills/minimal-beamer
 ```
 
-`SKILL.md` refers to scripts as `${CLAUDE_PLUGIN_ROOT}/scripts/...`. Outside Claude Code that variable is not set; tell the agent it is the cloned folder.
+`SKILL.md` refers to scripts as `${CLAUDE_SKILL_DIR}/scripts/...`, which Claude Code fills in with the skill's folder. In other agents, tell it that path is the cloned folder.
 
 ## Use
 

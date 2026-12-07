@@ -105,7 +105,7 @@ Every script ships in two variants with identical behavior:
 
 - `*.sh` (bash) — macOS, Linux, WSL, Git Bash. Preferred.
 - `*.ps1` (PowerShell 5.1+/7) — native Windows. Run as
-  `powershell -ExecutionPolicy Bypass -File ${CLAUDE_PLUGIN_ROOT}/scripts/build.ps1 <args>`.
+  `powershell -ExecutionPolicy Bypass -File ${CLAUDE_SKILL_DIR}/scripts/build.ps1 <args>`.
   Less tested than the bash versions; if one misbehaves, fall back to WSL.
 
 Examples below use `.sh`; substitute `.ps1` on native Windows.
@@ -113,7 +113,7 @@ Examples below use `.sh`; substitute `.ps1` on native Windows.
 ## Step 0 — Check the LaTeX environment (FIRST, every time)
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/check_env.sh
+bash ${CLAUDE_SKILL_DIR}/scripts/check_env.sh
 ```
 
 Exits with `0` (ready), `1` (partial), or `2` (no LaTeX at all). Step 5
@@ -228,7 +228,7 @@ Rules:
 
 ### Build steps
 
-1. `cp -r ${CLAUDE_PLUGIN_ROOT}/assets/template/ ./<deck-name>/`
+1. `cp -r ${CLAUDE_SKILL_DIR}/assets/template/ ./<deck-name>/`
 2. Edit `main.tex` in place. Title page elements (title, subtitle,
    author, institute, date) — **set exactly what the user said in Step
    1**. If they said "no date" or "leave author blank", do that — do
@@ -259,7 +259,7 @@ font**.
 After the title page and one or two representative frames exist:
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/variants.sh ./<deck-name>/main.tex
+bash ${CLAUDE_SKILL_DIR}/scripts/variants.sh ./<deck-name>/main.tex
 ```
 
 This renders the first 3 pages in three standard-Beamer looks (`classic`,
@@ -272,7 +272,7 @@ themes unless the user asks.
 ## Step 4 — Compile
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/build.sh ./<deck-name>/main.tex
+bash ${CLAUDE_SKILL_DIR}/scripts/build.sh ./<deck-name>/main.tex
 ```
 
 PDF lands at `./<deck-name>/build/main.pdf`. All intermediates also go
@@ -287,7 +287,7 @@ Then lint (mechanical check of rules 3, 5, 8 plus overflow/tofu from the
 log):
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/lint.sh ./<deck-name>/main.tex
+bash ${CLAUDE_SKILL_DIR}/scripts/lint.sh ./<deck-name>/main.tex
 ```
 
 Exit 1 means ERROR: fix and rebuild before Step 5. WARNs must each be
@@ -297,7 +297,7 @@ check the same patterns by hand.
 
 To wipe build artifacts:
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/clean.sh ./<deck-name>/
+bash ${CLAUDE_SKILL_DIR}/scripts/clean.sh ./<deck-name>/
 ```
 
 ## Step 5 — Visually self-review the PDF
@@ -306,7 +306,7 @@ A clean compile is necessary but not sufficient. You MUST visually check
 every frame before going to Step 6.
 
 ```bash
-bash ${CLAUDE_PLUGIN_ROOT}/scripts/preview.sh ./<deck-name>/build/main.pdf
+bash ${CLAUDE_SKILL_DIR}/scripts/preview.sh ./<deck-name>/build/main.pdf
 ```
 
 `Read` each PNG and check for:
