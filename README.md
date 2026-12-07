@@ -11,7 +11,7 @@ A coding-agent skill that builds **LaTeX Beamer decks from one fixed, minimal te
 
 It is for people who need a real PDF (thesis defense, conference talk, course lecture), not a web page, and who are tired of AI decks full of colored callout boxes and shrunken fonts.
 
-![Sample deck](assets/preview.png)
+![Sample deck](assets/sample-deck.png)
 
 *A sample deck built with this skill: [`examples/self-attention/`](examples/self-attention/) ([PDF](examples/self-attention/main.pdf)). Plain lists, one font size, no colored boxes.*
 
@@ -25,7 +25,7 @@ It is for people who need a real PDF (thesis defense, conference talk, course le
 - **Revision loop** — the first PDF is a draft. The skill ends each turn with a question until you approve.
 - **Agent-agnostic asking** — uses a structured-question tool when there is one, plain numbered questions otherwise, and a Quick-tier fallback when nobody can answer.
 
-![Three style variants](assets/variants.png)
+![Three style variants](assets/style-variants.png)
 
 *`classic` / `mono` / `warm`: the same slide in the three looks `variants.sh` renders for you to choose from.*
 

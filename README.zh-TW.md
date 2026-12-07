@@ -11,7 +11,7 @@
 
 適合需要真正 PDF 的場合（論文答辯、會議報告、課堂講授），也適合受夠了 AI 簡報滿是彩色提示框和縮小字體的人。
 
-![範例簡報](assets/preview.png)
+![範例簡報](assets/sample-deck.png)
 
 *用本技能做出的範例簡報：[`examples/self-attention/`](examples/self-attention/)（[PDF](examples/self-attention/main.pdf)）。純列表、統一字號、沒有彩色框。*
 
@@ -25,7 +25,7 @@
 - **修訂閉環**：第一版 PDF 只是草稿，每一輪都以提問結束，直到你確認為止。
 - **不綁定特定 agent**：有結構化提問工具就用，沒有就用編號文字問題，無人可答時退回 Quick 檔。
 
-![三種風格預覽](assets/variants.png)
+![三種風格預覽](assets/style-variants.png)
 
 *`classic` / `mono` / `warm`：同一頁在 `variants.sh` 渲染的三種外觀下的樣子，供你挑選。*
 

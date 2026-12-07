@@ -11,7 +11,7 @@
 
 适合需要真正 PDF 的场合（论文答辩、会议报告、课堂讲授），也适合受够了 AI 演示文稿满是彩色提示框和缩小字号的人。
 
-![示例演示文稿](assets/preview.png)
+![示例演示文稿](assets/sample-deck.png)
 
 *用本技能做出的示例演示文稿：[`examples/self-attention/`](examples/self-attention/)（[PDF](examples/self-attention/main.pdf)）。纯列表、统一字号、没有彩色框。*
 
@@ -25,7 +25,7 @@
 - **修订闭环**：第一版 PDF 只是草稿，每一轮都以提问结束，直到你确认为止。
 - **不绑定特定 agent**：有结构化提问工具就用，没有就用编号文字问题，无人可答时退回 Quick 档。
 
-![三种风格预览](assets/variants.png)
+![三种风格预览](assets/style-variants.png)
 
 *`classic` / `mono` / `warm`：同一页在 `variants.sh` 渲染的三种外观下的样子，供你挑选。*
 
