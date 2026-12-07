@@ -261,3 +261,165 @@ Q3: Target slide count for the new version?
 - Small edits to an existing deck
 - User signals urgency ("I need this fast"). Compress to 2 dense rounds —
   but never skip the takeaway question
+
+
+---
+
+# Full field checklist (used by Step 1 of SKILL.md)
+
+## 1.1 — The fields you must ask about
+
+This list is intentionally long. Most decks need to clarify ~15-20 of
+these before drafting. Do not skip any whose answer isn't in the prompt
+verbatim.
+
+### Group A — Speaker
+
+- **Speaker role**: faculty / TA / student / industry practitioner /
+  thesis defender / interview candidate / other
+- **Speaker–audience relationship**: authority (teaching down) / peer
+  (presenting alongside) / candidate (being evaluated) — this changes
+  every "我们 / 你 / 大家" choice
+- **Author name(s) for the title page**: one person or several? Any
+  affiliation? Or leave blank for the user to fill?
+
+### Group B — Audience
+
+- **Audience role/group**: be specific (e.g. "intro stats class with no
+  ML background", "thesis committee", "5 classmates in our course")
+- **Prior knowledge**: by topic. Don't accept "zero background" alone —
+  zero in *what*?
+- **Audience size**: ~5 (small room) / ~30 (classroom) / 100+ (lecture
+  hall) / online streamed — affects density and visual scale
+- **Interaction**: monologue / mid-talk Q&A / discussion-style /
+  workshop — affects pacing and content density
+
+### Group C — Occasion, length, location
+
+- **Length in minutes** (numeric, not "course presentation")
+- **Q&A buffer included?** If 30 min talk includes 10 min Q&A, content
+  is 20 min not 30
+- **Pacing — minutes per slide expectation**: ~30 sec/slide (fast
+  overview) / ~1 min/slide (standard) / ~2 min/slide (dense technical)
+  — this fixes total slide count
+- **Venue / medium**: projector + large screen / laptop screen / Zoom
+  share / handout-only — affects font size and contrast choices
+
+### Group D — Content scope
+
+- **Main topic + sub-topics**: narrow enough that the title writes itself
+- **3–5 key takeaways**: what the audience should remember the next day.
+  Section names are NOT takeaways.
+- **Source / grounding**: papers, repo, notes, "research it yourself
+  (with a primary source)", or original work?
+- **Technical depth**: at the granularity of specific terms. Don't
+  accept "intuition-leaning"; ask "can I use the word *linear
+  transformation* without explanation?" "is *softmax* assumed?" etc.
+- **Mathematical notation conventions**:
+  - Vectors: column or row by default?
+  - Notation style: LaTeX standard or matching a specific paper/textbook?
+- **Citations / References**: include `\cite{}` calls and a References
+  frame? **DEFAULT IS NO** unless user explicitly says they want them.
+- **Narrative arc**: linear technical walkthrough / story with hook /
+  contrast/debate / chronological history / problem-solution
+
+### Group E — Visual style
+
+- **Block style**: colored callout boxes vs plain text. **DEFAULT IS
+  PLAIN TEXT** — colored blocks (`\begin{block}`, custom intuition
+  environments, tcolorbox) read as AI-generated. Only use if user
+  explicitly asks.
+- **List style**: `itemize` (▶ bullets) / `enumerate` (1. 2. 3.) /
+  prose paragraphs? — default to itemize + enumerate; never prose-only
+- **Section transitions**: TOC at chapter starts? Section dividers?
+  Just continuous flow?
+- **Section numbering visible**: "第一章 / Chapter 1" prefix vs plain
+  section titles?
+- **TOC style**: decorative (with shading/icons) vs plain list?
+- **Title page elements**: subtitle? date? institute? logo? Pick each
+  individually — do not default any of them in.
+- **Closing slide**: 「谢谢 + 提问」/「Q&A」/ blank / contact info?
+- **Footer / page number / nav bar**: show page number? show nav dots
+  at the top? footer text? — Beamer defaults often look cluttered;
+  ask explicitly
+- **Aspect ratio**: 4:3 / 16:9
+- **Theme / colors**: default Beamer / specific institutional palette /
+  no color
+- **Figure style**: schematic (drawn with TikZ by me) / real screenshots
+  user will provide / both / no figures
+- **Real product screenshots**: OK to embed ChatGPT/Claude/etc. UI
+  screenshots? Some venues prohibit; ask
+
+### Group F — Tone and cultural fit
+
+- **Tone**: formal academic / casual peer / corporate / pedagogical
+- **Humor / memes**: allowed? Internet slang / "(bushi)"-style asides
+  OK? Conservative? — affects every illustrative example
+- **Example choices**: cultural sensitivity. Names of dictators,
+  political figures, religious figures, contested topics — do you want
+  to use them as analogies, or stay neutral (e.g. king/queen, cat/dog)?
+- **Language conventions**:
+  - Punctuation: full-width (，：；！？) or half-width — for CJK,
+    full-width is standard but ask
+  - Quote style: 中文“…” / 「…」 / English `` `'…'' `` — pick one and
+    enforce throughout
+- **English term handling in CJK deck**: keep original (e.g. "Attention")
+  / translate fully (e.g. "注意力机制") / bilingual on first occurrence
+  (e.g. "注意力(Attention)") then one style?
+- **English proper nouns**: bilingual on first occurrence / always
+  original (e.g. names like Chomsky, Skinner, GPT-4)?
+
+### Group G — Delivery & output
+
+- **Speaker behavior**:
+  - **Animated reveal** (`\pause` / `\onslide`) — bullets appear one by
+    one as you click? Or whole page at once? — changes source structure
+    significantly
+  - **Speaker notes** (`\note{...}`) — write spoken-notes alongside
+    slides? (Generates a separate notes PDF.)
+- **Deliverables**:
+  - PDF only / PDF + `.tex` source / handout PDF (no animations,
+    multiple slides per page) / all of above
+  - **File size constraints** (conference upload limits, e.g. 50 MB)?
+- **Versioning**: single deck / variants for different audiences (e.g.
+  short version + long version)?
+
+### Group H — Code listings (only if the deck contains code)
+
+- **Listing package**: `lstlisting` (works everywhere) / `minted`
+  (prettier, needs `--shell-escape` and Pygments)?
+- **Line numbers**: show / hide / only on lines being referenced?
+- **Syntax highlighting**: colored / monochrome / minimal?
+- **Languages used**: Python / C++ / Rust / pseudo-code — set up
+  language modes
+- **Line length limit**: how much to fit per line (affects which
+  examples you can use verbatim)
+
+## 1.2 — Round structure
+
+**Do not cram all questions into one `AskUserQuestion` call.** Each
+call holds at most 4 questions; trying to fit 30+ in one round produces
+a wall the user won't engage with. Plan for **5–7 rounds**.
+
+Suggested grouping (adapt to what's missing):
+- **Round 1**: speaker role + audience + author name + relationship
+  (Group A + B core)
+- **Round 2**: length + Q&A buffer + pacing + venue (Group C)
+- **Round 3**: topic scope + takeaways + source + technical depth
+  (Group D core)
+- **Round 4**: narrative arc + notation conventions + citations
+  (Group D continued)
+- **Round 5**: block style + list style + TOC/section dividers + title
+  page elements + closing slide + nav/footer (Group E core)
+- **Round 6**: aspect ratio + theme + figure style + screenshots
+  (Group E continued)
+- **Round 7**: tone + humor/memes + example sensitivity + punctuation
+  + quote style + English-term handling (Group F)
+- **Round 8** (if needed): animation/pause + speaker notes +
+  deliverables + file size (Group G)
+- **Round 9** (only if deck has code): code listing setup (Group H)
+
+If a field's answer is already in the prompt, skip it. If everything
+in a round is already given, skip the round. **But every field with
+ambiguity gets its own question.**
+

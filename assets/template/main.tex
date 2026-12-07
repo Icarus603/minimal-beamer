@@ -1,10 +1,11 @@
-% Latex template: mahmoud.s.fahmy@students.kasralainy.edu.eg
-% For more details: https://www.sharelatex.com/learn/Beamer
+% Minimal Beamer template (adapted from a public ShareLaTeX/Overleaf example).
+% Engine: pdflatex for English. For CJK, build.sh switches to xelatex when
+% \usepackage{xeCJK} is present; then drop babel/inputenc below (see SKILL.md).
 
 \documentclass{beamer}					% Document class
 
 \usepackage[english]{babel}				% Set language
-\usepackage[utf8x]{inputenc}			% Set encoding
+\usepackage[utf8]{inputenc}			% Set encoding
 
 \mode<presentation>						% Set options
 {
@@ -79,7 +80,7 @@
 \end{frame}
 
 \begin{frame}{Slide with figure}
-	\begin{figure}[H]
+	\begin{figure}
 		\centering
         \includegraphics[width=.5\textwidth]{figures/figure1.png}
         \caption{Caption for figure one.}
@@ -87,18 +88,11 @@
 	\end{figure}
 \end{frame}
 
-\begin{frame}{Slide with references}
+\begin{frame}{Slide with cross-references}
 	This is to reference a figure (Figure \ref{fig:figure1})\\
-    This it to reference a table (Table \ref{tab:table1})\\
-    This is to cite an article \cite{Ahmed2018a}\\
-    This is to add an article to the references without mentioning in the text \nocite{Ahmed2018a}\\
+	This is to reference a table (Table \ref{tab:table1})
 \end{frame}
-\section{References}
 
-% Adding the option 'allowframebreaks' allows the contents of the slide to be expanded in more than one slide.
-\begin{frame}[allowframebreaks]{References}
-	\tiny\bibliography{references}
-	\bibliographystyle{apalike}
-\end{frame}
+% Citations are OFF by default. To enable, see assets/optional/ and SKILL.md.
 
 \end{document}

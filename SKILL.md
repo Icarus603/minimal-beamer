@@ -1,6 +1,6 @@
 ---
 name: minimal-beamer
-description: Build a LaTeX Beamer presentation strictly from the bundled minimal Beamer template (assets/template/). Use this skill whenever the user mentions making slides, a presentation, a deck, a talk, or a Beamer/LaTeX presentation — in English ("slides", "deck", "talk", "presentation", "make me a deck about X"), 繁體中文 (「投影片」「簡報」「報告投影片」「做一份簡報」「做投影片」「做 PPT」「做 LaTeX 簡報」「Beamer 簡報」), or 简体中文 (「幻灯片」「演示文稿」「做一份演示」「做演示文稿」「做幻灯片」「做 PPT」「做 LaTeX 演示」「Beamer 演示」) — even if they just dump a topic, a paper, or some notes. Treat "PPT" / "ppt" as a request for slides regardless of whether the user actually wants a .pptx (default to Beamer; only switch if they explicitly say PowerPoint). Do NOT start writing .tex without running the clarification workflow described in this skill first. Vague inputs (a bare topic word, "做一份关于 diffusion models 的简报", "做我硕士论文的 defense slides", "make a deck about X") MUST go through MULTI-ROUND clarification (typically 4-5 rounds) before any frame is drafted. After every build, a mandatory revision loop engages. Use this skill instead of inventing a Beamer setup from scratch — the template is the source of truth and must not be replaced or restyled.
+description: Build a LaTeX Beamer presentation strictly from the bundled minimal template (assets/template/). Use whenever the user wants slides, a deck, a talk, a presentation, a PPT, or Beamer/LaTeX slides — English ("make me a deck about X"), 繁體中文 (「投影片」「簡報」「做 PPT」), or 简体中文 (「幻灯片」「演示文稿」「做 PPT」) — even if they only dump a topic, paper, or notes. Treat "PPT" as Beamer unless they explicitly say PowerPoint/.pptx. Never write .tex before the clarification workflow; every build is followed by a revision loop. The template is the source of truth and must not be restyled.
 ---
 
 # Minimal Beamer Presentation Skill
@@ -23,7 +23,7 @@ deck:
 1. **`AskUserQuestion` is the heartbeat of this skill.** Two places it is
    mandatory and non-skippable:
    - **Before writing any `\begin{frame}`** — clarification is MULTI-ROUND
-     (typically 4-5 rounds), not single-round. See Step 1.
+     (Quick: 1–2 rounds, Full: 5–7), not single-round. See Step 1.
    - **After every successful build** — the first turn you send the user
      after `build.sh` succeeds MUST include an `AskUserQuestion` call
      (Step 6). Prose-only handoff that ends with "tell me what you think"
@@ -89,9 +89,14 @@ deck:
 
 ## Script compatibility
 
-All bundled scripts are **bash** (`check_env.sh`, `build.sh`, `preview.sh`,
-`clean.sh`). They run directly on **macOS and Linux**. On **Windows**: use
-WSL (recommended) or Git Bash; native PowerShell / CMD not supported.
+Every script ships in two variants with identical behavior:
+
+- `*.sh` (bash) — macOS, Linux, WSL, Git Bash. Preferred.
+- `*.ps1` (PowerShell 5.1+/7) — native Windows. Run as
+  `powershell -ExecutionPolicy Bypass -File ${CLAUDE_PLUGIN_ROOT}/scripts/build.ps1 <args>`.
+  Less tested than the bash versions; if one misbehaves, fall back to WSL.
+
+Examples below use `.sh`; substitute `.ps1` on native Windows.
 
 ## Step 0 — Check the LaTeX environment (FIRST, every time)
 
@@ -99,7 +104,8 @@ WSL (recommended) or Git Bash; native PowerShell / CMD not supported.
 bash ${CLAUDE_PLUGIN_ROOT}/scripts/check_env.sh
 ```
 
-Exits with `0` (ready), `1` (partial), or `2` (no LaTeX at all).
+Exits with `0` (ready), `1` (partial), or `2` (no LaTeX at all). Step 5
+also needs `pdftoppm` (Poppler); install it if the check flags it.
 
 - **Exit 0**: proceed.
 - **Exit 1**: note what's missing; offer install if CJK needed.
@@ -116,7 +122,7 @@ Exits with `0` (ready), `1` (partial), or `2` (no LaTeX at all).
 
 Re-run after install.
 
-## Step 1 — Multi-round clarification (typically 4-5 rounds)
+## Step 1 — Multi-round clarification
 
 **The core principle: ASK, DO NOT DEFAULT.**
 
@@ -137,165 +143,35 @@ If the user wrote "你决定" / "use your judgment" / "你看着办" — only th
 may you default the remaining fields, AND you must list every default in
 the Step 6 handoff so the user can override.
 
-### Step 1.1 — The fields you must ask about
+### Step 1.1 — Choose a depth tier (ask this first)
 
-This list is intentionally long. Most decks need to clarify ~15-20 of
-these before drafting. Do not skip any whose answer isn't in the prompt
-verbatim.
+Ask once with `AskUserQuestion`:
 
-#### Group A — Speaker
+- **Quick** — only the 6 essentials: audience, length (minutes), 3–5
+  takeaways, language/English-term handling, citations yes/no, animation
+  (`\pause`) yes/no. Everything else is defaulted AND listed in Step 6.
+- **Full** (recommended for talks that matter: defense, conference, job
+  talk) — every field in the checklist, over ~5–7 rounds.
 
-- **Speaker role**: faculty / TA / student / industry practitioner /
-  thesis defender / interview candidate / other
-- **Speaker–audience relationship**: authority (teaching down) / peer
-  (presenting alongside) / candidate (being evaluated) — this changes
-  every "我们 / 你 / 大家" choice
-- **Author name(s) for the title page**: one person or several? Any
-  affiliation? Or leave blank for the user to fill?
+"你决定" / "use your judgment" is equivalent to Quick for all remaining
+fields.
 
-#### Group B — Audience
+### Step 1.2 — Fields and rounds
 
-- **Audience role/group**: be specific (e.g. "intro stats class with no
-  ML background", "thesis committee", "5 classmates in our course")
-- **Prior knowledge**: by topic. Don't accept "zero background" alone —
-  zero in *what*?
-- **Audience size**: ~5 (small room) / ~30 (classroom) / 100+ (lecture
-  hall) / online streamed — affects density and visual scale
-- **Interaction**: monologue / mid-talk Q&A / discussion-style /
-  workshop — affects pacing and content density
+The full field checklist (Groups A–H: speaker, audience, occasion, content
+scope, visual style, tone, delivery, code) and the suggested round grouping
+live in `references/clarification-playbook.md` under "Full field
+checklist". Read it before the first round. Max 4 questions per
+`AskUserQuestion` call; skip any field already answered in the prompt;
+skip Group H unless the deck has code.
 
-#### Group C — Occasion, length, location
-
-- **Length in minutes** (numeric, not "course presentation")
-- **Q&A buffer included?** If 30 min talk includes 10 min Q&A, content
-  is 20 min not 30
-- **Pacing — minutes per slide expectation**: ~30 sec/slide (fast
-  overview) / ~1 min/slide (standard) / ~2 min/slide (dense technical)
-  — this fixes total slide count
-- **Venue / medium**: projector + large screen / laptop screen / Zoom
-  share / handout-only — affects font size and contrast choices
-
-#### Group D — Content scope
-
-- **Main topic + sub-topics**: narrow enough that the title writes itself
-- **3–5 key takeaways**: what the audience should remember the next day.
-  Section names are NOT takeaways.
-- **Source / grounding**: papers, repo, notes, "research it yourself
-  (with a primary source)", or original work?
-- **Technical depth**: at the granularity of specific terms. Don't
-  accept "intuition-leaning"; ask "can I use the word *linear
-  transformation* without explanation?" "is *softmax* assumed?" etc.
-- **Mathematical notation conventions**:
-  - Vectors: column or row by default?
-  - Notation style: LaTeX standard or matching a specific paper/textbook?
-- **Citations / References**: include `\cite{}` calls and a References
-  frame? **DEFAULT IS NO** unless user explicitly says they want them.
-- **Narrative arc**: linear technical walkthrough / story with hook /
-  contrast/debate / chronological history / problem-solution
-
-#### Group E — Visual style
-
-- **Block style**: colored callout boxes vs plain text. **DEFAULT IS
-  PLAIN TEXT** — colored blocks (`\begin{block}`, custom intuition
-  environments, tcolorbox) read as AI-generated. Only use if user
-  explicitly asks.
-- **List style**: `itemize` (▶ bullets) / `enumerate` (1. 2. 3.) /
-  prose paragraphs? — default to itemize + enumerate; never prose-only
-- **Section transitions**: TOC at chapter starts? Section dividers?
-  Just continuous flow?
-- **Section numbering visible**: "第一章 / Chapter 1" prefix vs plain
-  section titles?
-- **TOC style**: decorative (with shading/icons) vs plain list?
-- **Title page elements**: subtitle? date? institute? logo? Pick each
-  individually — do not default any of them in.
-- **Closing slide**: 「谢谢 + 提问」/「Q&A」/ blank / contact info?
-- **Footer / page number / nav bar**: show page number? show nav dots
-  at the top? footer text? — Beamer defaults often look cluttered;
-  ask explicitly
-- **Aspect ratio**: 4:3 / 16:9
-- **Theme / colors**: default Beamer / specific institutional palette /
-  no color
-- **Figure style**: schematic (drawn with TikZ by me) / real screenshots
-  user will provide / both / no figures
-- **Real product screenshots**: OK to embed ChatGPT/Claude/etc. UI
-  screenshots? Some venues prohibit; ask
-
-#### Group F — Tone and cultural fit
-
-- **Tone**: formal academic / casual peer / corporate / pedagogical
-- **Humor / memes**: allowed? Internet slang / "(bushi)"-style asides
-  OK? Conservative? — affects every illustrative example
-- **Example choices**: cultural sensitivity. Names of dictators,
-  political figures, religious figures, contested topics — do you want
-  to use them as analogies, or stay neutral (e.g. king/queen, cat/dog)?
-- **Language conventions**:
-  - Punctuation: full-width (，：；！？) or half-width — for CJK,
-    full-width is standard but ask
-  - Quote style: 中文“…” / 「…」 / English `` `'…'' `` — pick one and
-    enforce throughout
-- **English term handling in CJK deck**: keep original (e.g. "Attention")
-  / translate fully (e.g. "注意力机制") / bilingual on first occurrence
-  (e.g. "注意力(Attention)") then one style?
-- **English proper nouns**: bilingual on first occurrence / always
-  original (e.g. names like Chomsky, Skinner, GPT-4)?
-
-#### Group G — Delivery & output
-
-- **Speaker behavior**:
-  - **Animated reveal** (`\pause` / `\onslide`) — bullets appear one by
-    one as you click? Or whole page at once? — changes source structure
-    significantly
-  - **Speaker notes** (`\note{...}`) — write spoken-notes alongside
-    slides? (Generates a separate notes PDF.)
-- **Deliverables**:
-  - PDF only / PDF + `.tex` source / handout PDF (no animations,
-    multiple slides per page) / all of above
-  - **File size constraints** (conference upload limits, e.g. 50 MB)?
-- **Versioning**: single deck / variants for different audiences (e.g.
-  short version + long version)?
-
-#### Group H — Code listings (only if the deck contains code)
-
-- **Listing package**: `lstlisting` (works everywhere) / `minted`
-  (prettier, needs `--shell-escape` and Pygments)?
-- **Line numbers**: show / hide / only on lines being referenced?
-- **Syntax highlighting**: colored / monochrome / minimal?
-- **Languages used**: Python / C++ / Rust / pseudo-code — set up
-  language modes
-- **Line length limit**: how much to fit per line (affects which
-  examples you can use verbatim)
-
-### Step 1.2 — Round structure
-
-**Do not cram all questions into one `AskUserQuestion` call.** Each
-call holds at most 4 questions; trying to fit 30+ in one round produces
-a wall the user won't engage with. Plan for **5–7 rounds**.
-
-Suggested grouping (adapt to what's missing):
-- **Round 1**: speaker role + audience + author name + relationship
-  (Group A + B core)
-- **Round 2**: length + Q&A buffer + pacing + venue (Group C)
-- **Round 3**: topic scope + takeaways + source + technical depth
-  (Group D core)
-- **Round 4**: narrative arc + notation conventions + citations
-  (Group D continued)
-- **Round 5**: block style + list style + TOC/section dividers + title
-  page elements + closing slide + nav/footer (Group E core)
-- **Round 6**: aspect ratio + theme + figure style + screenshots
-  (Group E continued)
-- **Round 7**: tone + humor/memes + example sensitivity + punctuation
-  + quote style + English-term handling (Group F)
-- **Round 8** (if needed): animation/pause + speaker notes +
-  deliverables + file size (Group G)
-- **Round 9** (only if deck has code): code listing setup (Group H)
-
-If a field's answer is already in the prompt, skip it. If everything
-in a round is already given, skip the round. **But every field with
-ambiguity gets its own question.**
+If `AskUserQuestion` is unavailable (non-interactive run), ask the same
+questions as a numbered text list and wait for the reply. Do not draft
+frames on guesses.
 
 ### Step 1.3 — Stop condition
 
-Stop only when EVERY field in the list above is either (a) answered
+Stop only when EVERY field required by the chosen tier is either (a) answered
 explicitly, (b) given in the original prompt, or (c) the user said
 "你决定" and is willing to react to the result. Anything else is "still
 ambiguous" — keep asking.
@@ -349,11 +225,11 @@ Rules:
      they correspond to actual conceptual subsections
    - Use `itemize` / `enumerate` by default for 3+ parallel ideas
    - Body text in `\normalsize`; do not sprinkle smaller sizes
-5. References: **only include if the user explicitly said yes**. If yes,
-   add `\bibliography{references}` frame at the end and a `references.bib`
-   file. If no, remove the References frame from the template and
-   remove `\cite{}` calls.
-6. CJK: add `\usepackage{xeCJK}`; **do NOT add `\setCJKmainfont`** by
+5. References: the template has **no** citations. Only if the user
+   explicitly said yes: copy `assets/optional/references.bib` next to
+   `main.tex`, replace its sample entry, and append the frame from
+   `assets/optional/references-frame.tex` before `\end{document}`.
+6. CJK: delete the `babel` and `inputenc` lines, add `\usepackage{xeCJK}`; **do NOT add `\setCJKmainfont`** by
    default — let `xeCJK` pick system default. Only set a CJK font if
    the user explicitly chose one.
 
@@ -475,7 +351,7 @@ skill.
 
 The second most common skip mode: asking 1 round of questions and
 calling Step 1 "done". **It is not done.** Step 1 is multi-round. If
-you wrote a frame before going through 4-5 rounds, you skipped Step 1.
+you wrote a frame before finishing the rounds of your chosen tier, you skipped Step 1.
 
 ## Reference files
 
@@ -483,7 +359,8 @@ you wrote a frame before going through 4-5 rounds, you skipped Step 1.
 - `references/clarification-playbook.md` — example `AskUserQuestion`
   sets
 - `references/compile-troubleshooting.md` — common errors and fixes
-- `assets/template/` — canonical template
+- `assets/template/` — canonical template (citation-free)
+- `assets/optional/` — opt-in `references.bib` + References frame
 - `scripts/check_env.sh` — Step 0
 - `scripts/build.sh` — Step 4
 - `scripts/preview.sh` — Step 5

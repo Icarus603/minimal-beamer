@@ -81,7 +81,8 @@ fi
 
 # ---------- pick engine ----------
 engine="pdflatex"
-if grep -qE '\\usepackage(\[[^]]*\])?\{(xeCJK|fontspec|ctex)\}' "$tex_file"; then
+# ignore commented-out lines; accept comma lists and ctexbeamer
+if grep -vE '^[[:space:]]*%' "$tex_file" | grep -qE '\\usepackage(\[[^]]*\])?\{[^}]*(xeCJK|fontspec|ctex)[^}]*\}|\\documentclass(\[[^]]*\])?\{ctexbeamer\}'; then
     engine="xelatex"
 fi
 echo "[build] engine=$engine"

@@ -60,8 +60,9 @@ build/
 
     # ---------- pick engine ----------
     $engine = "pdflatex"
-    $content = Get-Content $texFile -Raw
-    if ($content -match '\\usepackage(\[[^]]*\])?\{(xeCJK|fontspec|ctex)\}') {
+    # ignore commented-out lines; accept comma lists and ctexbeamer
+    $content = (Get-Content $texFile | Where-Object { $_ -notmatch '^\s*%' }) -join "`n"
+    if ($content -match '\\usepackage(\[[^]]*\])?\{[^}]*(xeCJK|fontspec|ctex)[^}]*\}|\\documentclass(\[[^]]*\])?\{ctexbeamer\}') {
         $engine = "xelatex"
     }
     Write-Output "[build] engine=$engine"
