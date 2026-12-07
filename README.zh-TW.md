@@ -5,13 +5,15 @@
 ![LaTeX](https://img.shields.io/badge/LaTeX-Beamer-008080?style=flat-square)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-Plugin-6B5B95?style=flat-square)
 
-> 🌏 **English: [README.md](./README.md)**
+> 🌏 **English: [README.md](./README.md)** · **简体中文: [README.zh-CN.md](./README.zh-CN.md)**
 
 一個給 coding agent 用的技能：**以一份固定的極簡模板產出 LaTeX Beamer 簡報**。它會先問清楚再動手，自己編譯、自己檢查，並持續修改直到*你*說完成為止。
 
 適合需要真正 PDF 的場合（論文答辯、會議報告、課堂講授），也適合受夠了 AI 簡報滿是彩色提示框和縮小字體的人。
 
-![模板預覽](assets/preview.png)
+![範例簡報](assets/preview.png)
+
+*用本技能做出的範例簡報：[`examples/self-attention/`](examples/self-attention/)（[PDF](examples/self-attention/main.pdf)）。純列表、統一字號、沒有彩色框。*
 
 ## 它做什麼
 
@@ -25,7 +27,7 @@
 
 ![三種風格預覽](assets/variants.png)
 
-*`classic` / `mono` / `warm`：`variants.sh` 渲染給你挑選的三種外觀。*
+*`classic` / `mono` / `warm`：同一頁在 `variants.sh` 渲染的三種外觀下的樣子，供你挑選。*
 
 ## 安裝
 

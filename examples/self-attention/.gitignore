@@ -1,0 +1,18 @@
+# minimal-beamer skill: build artifacts live in build/, source stays clean.
+build/
+
+# Stray intermediates (in case anything ends up next to .tex)
+*.aux
+*.log
+*.toc
+*.nav
+*.snm
+*.out
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.vrb
+*.run.xml
+*.bcf

@@ -5,13 +5,15 @@
 ![LaTeX](https://img.shields.io/badge/LaTeX-Beamer-008080?style=flat-square)
 ![Claude Code](https://img.shields.io/badge/Claude%20Code-Plugin-6B5B95?style=flat-square)
 
-> 🌏 **繁體中文：[README.zh-TW.md](./README.zh-TW.md)**
+> 🌏 **繁體中文：[README.zh-TW.md](./README.zh-TW.md)** · **简体中文：[README.zh-CN.md](./README.zh-CN.md)**
 
 A coding-agent skill that builds **LaTeX Beamer decks from one fixed, minimal template**. It asks before it writes, compiles for you, checks its own output, and keeps revising until *you* say the deck is done.
 
 It is for people who need a real PDF (thesis defense, conference talk, course lecture), not a web page, and who are tired of AI decks full of colored callout boxes and shrunken fonts.
 
-![Template preview](assets/preview.png)
+![Sample deck](assets/preview.png)
+
+*A sample deck built with this skill: [`examples/self-attention/`](examples/self-attention/) ([PDF](examples/self-attention/main.pdf)). Plain lists, one font size, no colored boxes.*
 
 ## What it does
 
@@ -25,7 +27,7 @@ It is for people who need a real PDF (thesis defense, conference talk, course le
 
 ![Three style variants](assets/variants.png)
 
-*`classic` / `mono` / `warm`: the three looks `variants.sh` renders for you to choose from.*
+*`classic` / `mono` / `warm`: the same slide in the three looks `variants.sh` renders for you to choose from.*
 
 ## Install
 

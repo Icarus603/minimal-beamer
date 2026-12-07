@@ -1,0 +1,117 @@
+% Minimal Beamer template (adapted from a public ShareLaTeX/Overleaf example).
+% Engine: pdflatex for English. For CJK, build.sh switches to xelatex when
+% \usepackage{xeCJK} is present; then drop babel/inputenc below (see SKILL.md).
+
+\documentclass{beamer}					% Document class
+
+\usepackage[english]{babel}				% Set language
+\usepackage[utf8]{inputenc}			% Set encoding
+
+\mode<presentation>						% Set options
+{
+  \usetheme{default}					% Set theme
+  \usecolortheme{default} 				% Set colors
+  \usefonttheme{default}  				% Set font theme
+  \setbeamertemplate{caption}[numbered]	% Set caption to be numbered
+}
+
+% Uncomment this to have the outline at the beginning of each section highlighted.
+%\AtBeginSection[]
+%{
+%  \begin{frame}{Outline}
+%    \tableofcontents[currentsection]
+%  \end{frame}
+%}
+
+\usepackage{graphicx}					% For including figures
+\usepackage{booktabs}					% For table rules
+\usepackage{hyperref}					% For cross-referencing
+
+\title{Self-Attention in Transformers}
+\author{Example Author}
+\institute{Example University}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+\section{Motivation}
+
+\begin{frame}{Why not just use RNNs?}
+	\begin{itemize}
+		\item Tokens are processed one after another, so training cannot be parallelized across positions
+		\item Information from early tokens must survive many steps to reach late ones
+		\item Long-range dependencies are hard to learn
+	\end{itemize}
+\end{frame}
+
+\section{Mechanism}
+
+\begin{frame}{Self-attention in four steps}
+	\begin{enumerate}
+		\item Project each token embedding into a query, a key, and a value
+		\item Score every query against every key with a dot product
+		\item Normalize each row of scores with softmax
+		\item Output the weighted sum of the values
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}{Scaled dot-product attention}
+	With queries $Q$, keys $K$, values $V$, and key dimension $d_k$:
+	\[
+		\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V
+	\]
+	Dividing by $\sqrt{d_k}$ keeps the dot products from growing with the dimension and saturating the softmax.
+\end{frame}
+
+\begin{frame}{Multi-head attention}
+	\begin{columns}
+		\column{.5\textwidth}
+		Each head has its own projections:
+		\begin{itemize}
+			\item Heads attend in parallel
+			\item Each can focus on a different pattern
+		\end{itemize}
+
+		\column{.5\textwidth}
+		Then the heads are combined:
+		\begin{itemize}
+			\item Concatenate the outputs
+			\item Apply one final linear projection
+		\end{itemize}
+	\end{columns}
+\end{frame}
+
+\section{Trade-offs}
+
+\begin{frame}{Cost per layer}
+	\begin{table}
+		\centering
+		\caption{Layer types for sequence length $n$ and width $d$.}
+		\label{tab:cost}
+		\begin{tabular}{@{}lccc@{}}
+			\toprule
+			\textbf{Layer} & \textbf{Compute} & \textbf{Sequential ops} & \textbf{Max path} \\ \midrule
+			Self-attention & $O(n^2 d)$ & $O(1)$ & $O(1)$ \\
+			Recurrent & $O(n d^2)$ & $O(n)$ & $O(n)$ \\ \bottomrule
+		\end{tabular}
+	\end{table}
+	Attention is quadratic in $n$, but every pair of positions is one step apart.
+\end{frame}
+
+\begin{frame}{Takeaways}
+	\begin{itemize}
+		\item Attention lets every token read from every other token directly
+		\item The whole layer is a few matrix multiplications, so it parallelizes well
+		\item The price is memory and compute that grow quadratically with length
+	\end{itemize}
+\end{frame}
+
+\end{document}
