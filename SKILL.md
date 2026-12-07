@@ -20,14 +20,26 @@ questions.
 These exist because every time they were skipped, the user had to redo the
 deck:
 
-1. **`AskUserQuestion` is the heartbeat of this skill.** Two places it is
-   mandatory and non-skippable:
+1. **Asking is the heartbeat of this skill.** "Ask" means the
+   *asking mechanism* below, whatever tool your agent has. Two places it
+   is mandatory and non-skippable:
    - **Before writing any `\begin{frame}`** — clarification is MULTI-ROUND
      (Quick: 1–2 rounds, Full: 5–7), not single-round. See Step 1.
    - **After every successful build** — the first turn you send the user
-     after `build.sh` succeeds MUST include an `AskUserQuestion` call
-     (Step 6). Prose-only handoff that ends with "tell me what you think"
-     is a violation.
+     after `build.sh` succeeds MUST end with a question (Step 6).
+     A handoff that just says "tell me what you think" is a violation.
+
+   **Asking mechanism** (pick the first that exists):
+   1. A structured-question tool (Claude Code: `AskUserQuestion`; max 4
+      questions per call, 2–4 options each, recommended option first).
+   2. Otherwise plain chat: a numbered list of at most 3 questions, each
+      with lettered options plus "other", then **end your turn and wait**.
+   3. Non-interactive run (nobody can answer): do not stall. Apply the
+      Quick tier, default every unanswered field, list every default in
+      the Step 6 handoff, and flag the deck as an unreviewed draft.
+
+   Everything below that says "ask" or "`AskUserQuestion`" means this
+   mechanism.
 
 2. **DO NOT DEFAULT. ASK.** This is the most-violated rule and the cause
    of most revisions. Any decision that affects more than one frame
@@ -165,9 +177,14 @@ checklist". Read it before the first round. Max 4 questions per
 `AskUserQuestion` call; skip any field already answered in the prompt;
 skip Group H unless the deck has code.
 
-If `AskUserQuestion` is unavailable (non-interactive run), ask the same
-questions as a numbered text list and wait for the reply. Do not draft
-frames on guesses.
+Use the asking mechanism from rule 1. Never draft frames on guesses.
+
+**Visual style is chosen by looking, not by describing.** Do not ask the
+user to pick a theme, color scheme, or navigation-symbol style in words.
+Ask the content/audience questions first, set the title page, then run
+`scripts/variants.sh` (Step 3.5) and let them pick from rendered options.
+Block style is not a question: it is always plain (rule 3) unless the user
+volunteers otherwise.
 
 ### Step 1.3 — Stop condition
 
@@ -237,6 +254,21 @@ Keep slides genuinely minimal: short bullets, one idea per frame, ample
 whitespace. If a frame overflows, **split it or trim — never shrink the
 font**.
 
+### Step 3.5 — Style variants (skip if the user already named a style)
+
+After the title page and one or two representative frames exist:
+
+```bash
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/variants.sh ./<deck-name>/main.tex
+```
+
+This renders the first 3 pages in three standard-Beamer looks (`classic`,
+`mono`, `warm`) to `build/_variants/<name>/slide-N.png`. `Read` them so you
+can describe them, tell the user where the PNGs are, and ask which to use
+(or "mix"). Apply the choice to `main.tex` by copying that variant's
+extra preamble lines (shown in the script header). Do not invent other
+themes unless the user asks.
+
 ## Step 4 — Compile
 
 ```bash
@@ -250,6 +282,18 @@ If `latexmk` is missing, the script falls back to `pdflatex`. For CJK /
 `fontspec`, it auto-detects and uses `xelatex`. Read the log on failure,
 fix the actual error (don't keep adding `\usepackage` until something
 compiles), re-run.
+
+Then lint (mechanical check of rules 3, 5, 8 plus overflow/tofu from the
+log):
+
+```bash
+bash ${CLAUDE_PLUGIN_ROOT}/scripts/lint.sh ./<deck-name>/main.tex
+```
+
+Exit 1 means ERROR: fix and rebuild before Step 5. WARNs must each be
+fixed or named in the Step 6 handoff (e.g. an intentional `\small` in a
+code listing). `lint.sh` is bash-only; on native Windows run it via WSL or
+check the same patterns by hand.
 
 To wipe build artifacts:
 ```bash
@@ -287,8 +331,8 @@ For >20-slide decks, scan a representative subset. For short decks,
 look at every slide.
 
 > **Checkpoint**: Step 5 ends when the PDF actually looks right. Your
-> next action is **not** to write a prose summary — it is to invoke
-> `AskUserQuestion` (Step 6).
+> next action is **not** to write a prose summary — it is to ask the
+> Step 6 questions.
 
 ## Step 6 — Handoff: ONE atomic action
 
@@ -299,7 +343,7 @@ After Step 5 succeeds, your reply has THREE parts in a single turn:
    If you followed rule #2 strictly, this list should be EMPTY or near-
    empty. If it's long, you violated rule #2 — but document it anyway
    so the user can correct.
-3. **An `AskUserQuestion` tool call** — non-negotiable.
+3. **A closing question** via the asking mechanism — non-negotiable.
 
 **Q1: the gate question** with "no changes" first-class:
 
@@ -346,8 +390,8 @@ first.
 Don't. The most common skip mode: finishing Step 5, feeling a strong
 "now I report to the user" instinct, and writing a long prose handoff
 that ends with "let me know what you think". **That is not Step 6.**
-Step 6 is the `AskUserQuestion` tool call. Prose alone never exits this
-skill.
+Step 6 is the closing question. A report with no question never exits
+this skill.
 
 The second most common skip mode: asking 1 round of questions and
 calling Step 1 "done". **It is not done.** Step 1 is multi-round. If
@@ -356,7 +400,7 @@ you wrote a frame before finishing the rounds of your chosen tier, you skipped S
 ## Reference files
 
 - `references/beamer-patterns.md` — frame patterns, Beamer syntax
-- `references/clarification-playbook.md` — example `AskUserQuestion`
+- `references/clarification-playbook.md` — example question
   sets
 - `references/compile-troubleshooting.md` — common errors and fixes
 - `assets/template/` — canonical template (citation-free)
@@ -364,4 +408,6 @@ you wrote a frame before finishing the rounds of your chosen tier, you skipped S
 - `scripts/check_env.sh` — Step 0
 - `scripts/build.sh` — Step 4
 - `scripts/preview.sh` — Step 5
+- `scripts/variants.sh` — Step 3.5
+- `scripts/lint.sh` — Step 4
 - `scripts/clean.sh` — wipe `<deck>/build/`

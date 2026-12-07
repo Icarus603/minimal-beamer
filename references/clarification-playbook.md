@@ -325,7 +325,7 @@ verbatim.
 
 ### Group E — Visual style
 
-- **Block style**: colored callout boxes vs plain text. **DEFAULT IS
+- **Block style** (not a question; plain unless user volunteers): colored callout boxes vs plain text. **DEFAULT IS
   PLAIN TEXT** — colored blocks (`\begin{block}`, custom intuition
   environments, tcolorbox) read as AI-generated. Only use if user
   explicitly asks.
@@ -343,8 +343,9 @@ verbatim.
   at the top? footer text? — Beamer defaults often look cluttered;
   ask explicitly
 - **Aspect ratio**: 4:3 / 16:9
-- **Theme / colors**: default Beamer / specific institutional palette /
-  no color
+- **Theme / colors**: do NOT ask in words — run `scripts/variants.sh`
+  and let the user pick from rendered options (unless they gave an
+  institutional palette)
 - **Figure style**: schematic (drawn with TikZ by me) / real screenshots
   user will provide / both / no figures
 - **Real product screenshots**: OK to embed ChatGPT/Claude/etc. UI
